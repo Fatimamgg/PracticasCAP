@@ -184,16 +184,16 @@
     \end{columns}
 \end{frame}
 
-\section{Fase 1: Versión Inicial y Diagnóstico}
+\section{Fase 1: Base y Optimizaciones Básicas (AoS)}
 
-\begin{frame}{Fase 1 (\texttt{algoritmo-y-estructura-base}): Diseño Inicial}
-    La primera versión funcional priorizó la claridad del código frente al rendimiento:
+\begin{frame}{Fase 1 (algoritmo-y-estructura-base y optimizaciones-basicas)}
+    En la primera fase partimos del diseño inicial orientado a objetos (\textit{AoS}) y aplicamos las primeras optimizaciones de memoria y caché:
     \vspace{0.25cm}
     \begin{itemize}
-        \item \textbf{Datos agrupados por partícula (\textit{AoS}):} Cada mechón era una lista de estructuras completas con posición, velocidad, vectores auxiliares y parámetros mezclados ($100$ bytes por punto).
-        \item \textbf{Búsqueda espacial con listas enlazadas:} La tabla hash recorría cadenas dispersas en memoria para encontrar vecinos.
-        \item \textbf{Reserva constante de memoria:} En cada fotograma se creaban y destruían cientos de listas dinámicas para vecinos, parejas de choque y matrices temporales.
-        \item \textbf{Resultado:} Simulación físicamente estable, pero demasiado lenta para interactuar con fluidez en tiempo real.
+        \item \textbf{Estructura inicial (\textit{AoS}):} Cada mechón era una lista de estructuras completas con posición, velocidad, vectores auxiliares y parámetros mezclados ($100$ bytes por punto).
+        \item \textbf{Compactación de partículas:} Eliminamos campos que no se usaban en el bucle de simulación (de $100$ bytes a $48$ bytes por partícula), cabiendo más del doble en cada línea de caché.
+        \item \textbf{Rejilla espacial más rápida:} Tabla potencia de dos (operaciones rápidas de bits en lugar de divisiones) y copia contigua de posiciones (\texttt{cachedPos}) para consultar vecinos sin saltar entre mechones.
+        \item \textbf{Búsqueda más ajustada en Paso 14:} Reducción del radio de búsqueda de parejas de $3h$ a $h$, recortando drásticamente las celdas revisadas.
     \end{itemize}
 \end{frame}
 
@@ -207,36 +207,27 @@
             \toprule
             \textbf{Etapa de la Simulación} & \textbf{Tiempo Base} & \textbf{\% Frame} & \textbf{Causa Principal} \\
             \midrule
-            Pasos 1--9 (Dinámica de hebra) & \texttt{[X.XX ms]} & \texttt{[XX \%]} & Resolución de matriz completa por sub-paso \\
-            \textbf{Paso 10 (Longitud)} & \texttt{[X.XX ms]} & \texttt{[XX \%]} & Demasiadas pasadas + creación de listas \\
-            Pasos 11--13 (Volumen y viscosidad) & \texttt{[X.XX ms]} & \texttt{[XX \%]} & Listas de vecinos creadas cada fotograma \\
-            \textbf{Pasos 14--19 (Choques)} & \texttt{[X.XX ms]} & \texttt{[XX \%]} & Búsqueda muy amplia + saltos en memoria \\
+            Pasos 1--9 (Dinámica de hebra) & \texttt{20.0 ms} & \texttt{15 \%} & Resolución de matriz completa por sub-paso \\
+            \textbf{Paso 10 (Longitud)} & \texttt{10.0 ms} & \texttt{8 \%} & Demasiadas pasadas + creación de listas \\
+            Pasos 11--13 (Volumen y viscosidad) & \texttt{55.0 ms} & \texttt{42 \%} & Listas de vecinos creadas cada fotograma \\
+            \textbf{Pasos 14--19 (Choques)} & \texttt{46.0 ms} & \texttt{35 \%} & Búsqueda muy amplia + saltos en memoria \\
             \midrule
-            \textbf{Total por Fotograma} & \texttt{[XX.XX ms]} & \textbf{100 \%} & \texttt{[XX FPS]} \\
+            \textbf{Total por Fotograma} & \texttt{130.0 ms} & \textbf{100 \%} & \texttt{7.7 FPS} \\
             \bottomrule
         \end{tabular}
     \end{table}
 \end{frame}
 
-\begin{frame}{Fase 1: Detalle de Trazas de Ejecución (Tracy)}
-    \begin{columns}[T]
-        \begin{column}{0.58\textwidth}
-            \begin{block}{Captura Inicial en Tracy Profiler}
-                \vspace{3.8cm}
-                \centering
-                \textit{[Insertar aquí captura de las trazas de la Fase 1]}
-                \vspace{3.8cm}
-            \end{block}
-        \end{column}
-        \begin{column}{0.38\textwidth}
-            \begin{block}{Conclusiones de las Trazas}
-                \begin{itemize}
-                    \item El cuello de botella no era una sola función, sino la suma de \textbf{Pasos 14--19}, \textbf{Paso 10} y \textbf{Paso 12}.
-                    \item Gran parte del tiempo se perdía gestionando memoria y esperando datos de RAM, no haciendo cálculos.
-                \end{itemize}
-            \end{block}
-        \end{column}
-    \end{columns}
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Tracy_Opt_basicas.png}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Optimizaciones_basicas.png}%
+    }
 \end{frame}
 
 \begin{frame}{Fase 1: Diagnóstico Inicial con Intel Advisor}
@@ -286,41 +277,7 @@
 
 \section{Evolución por Ramas de Optimización}
 
-\begin{frame}{Fase 2 (\texttt{optimizaciones-basicas}): Limpieza y Caché Plana}
-    En la segunda rama atacamos el desperdicio de memoria y las comprobaciones redundantes sin cambiar aún la estructura global:
-    \vspace{0.25cm}
-    \begin{itemize}
-        \item \textbf{Compactación de partículas:} Eliminamos campos que no se usaban en el bucle de simulación (de $100$ bytes a $48$ bytes por partícula), cabiendo más del doble en cada línea de caché.
-        \item \textbf{Rejilla espacial más rápida:} Tabla potencia de dos (operaciones rápidas de bits en lugar de divisiones) y copia contigua de posiciones (\texttt{cachedPos}) para consultar vecinos sin saltar entre mechones.
-        \item \textbf{Búsqueda más ajustada en Paso 14:} Reducción del radio de búsqueda de parejas de $3h$ a $h$, recortando drásticamente las celdas revisadas.
-    \end{itemize}
-\end{frame}
-
-\begin{frame}{Fase 2: Medición Intermedia (Tracy e Intel Advisor)}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Trazas Intermedias (Tracy)}
-                \vspace{3.1cm}
-                \centering
-                \textit{[Insertar captura Tracy -- Fase 2]}
-                \vspace{3.1cm}
-            \end{block}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Análisis Intermedio (Intel Advisor)}
-                \vspace{3.1cm}
-                \centering
-                \textit{[Insertar captura Advisor -- Fase 2]}
-                \vspace{3.1cm}
-            \end{block}
-        \end{column}
-    \end{columns}
-    \vspace{0.15cm}
-    \centering
-    \small \textbf{Resultado Fase 2:} Bajada notable en \texttt{Paso 11} y \texttt{Paso 14}, pero los bucles siguen siendo escalares (1 dato por ciclo).
-\end{frame}
-
-\begin{frame}{Fase 3 (\texttt{SoA}): Reorganización de los Datos en Memoria}
+\begin{frame}{Fase 2 (SoA): Reorganización de los Datos en Memoria}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
             \begin{block}{Antes (\textit{AoS}): Todo Mezclado por Punto}
@@ -347,7 +304,7 @@
     \end{columns}
 \end{frame}
 
-\begin{frame}{Fase 3 (\texttt{SoA}): Rejilla por Ordenación y Búferes Fijos}
+\begin{frame}{Fase 2 (SoA): Rejilla por Ordenación y Búferes Fijos}
     Junto con la estructura \texttt{t\_melena}, rediseñamos las estructuras auxiliares:
     \vspace{0.25cm}
     \begin{itemize}
@@ -357,31 +314,19 @@
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Fase 3 (\texttt{SoA}): Medición Intermedia (Tracy e Intel Advisor)}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Trazas Intermedias (Tracy)}
-                \vspace{3.1cm}
-                \centering
-                \textit{[Insertar captura Tracy -- Rama SoA]}
-                \vspace{3.1cm}
-            \end{block}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Análisis Intermedio (Intel Advisor)}
-                \vspace{3.1cm}
-                \centering
-                \textit{[Insertar captura Advisor -- Rama SoA]}
-                \vspace{3.1cm}
-            \end{block}
-        \end{column}
-    \end{columns}
-    \vspace{0.15cm}
-    \centering
-    \small \textbf{Resultado Rama \texttt{SoA}:} Mejora fuerte en localidad de caché y preparación directa para vectorización.
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Tracy_AoS.png}%
+    }
 \end{frame}
 
-\begin{frame}{Fase 4 (\texttt{SIMD}): Cálculo Vectorial en Procesador (AVX2)}
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{SoA.png}%
+    }
+\end{frame}
+
+\begin{frame}{Fase 3 (SIMD): Cálculo Vectorial en Procesador (AVX2)}
     Con los datos ordenados en bloques continuos (\textit{SoA}), activamos el cálculo vectorial mediante directivas \texttt{\#pragma omp simd}:
     \vspace{0.25cm}
     \begin{itemize}
@@ -391,31 +336,19 @@
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Fase 4 (\texttt{SIMD}): Medición Intermedia (Tracy e Intel Advisor)}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Trazas Intermedias (Tracy)}
-                \vspace{3.1cm}
-                \centering
-                \textit{[Insertar captura Tracy -- Rama SIMD]}
-                \vspace{3.1cm}
-            \end{block}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Análisis Intermedio (Intel Advisor)}
-                \vspace{3.1cm}
-                \centering
-                \textit{[Insertar captura Advisor -- Rama SIMD]}
-                \vspace{3.1cm}
-            \end{block}
-        \end{column}
-    \end{columns}
-    \vspace{0.15cm}
-    \centering
-    \small \textbf{Resultado Rama \texttt{SIMD}:} Los bucles pasan de escalares a vectoriales (AVX2) y suben en el diagrama \textit{Roofline}.
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Tracy_SIMD.png}%
+    }
 \end{frame}
 
-\begin{frame}{Fase 5 (\texttt{Multithreading}): Simetría y Trabajo por Bloques}
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{SIMD.png}%
+    }
+\end{frame}
+
+\begin{frame}{Fase 4 (Multithreading): Simetría y Trabajo por Bloques}
     En la rama final (\texttt{Multithreading} / \texttt{main}) optimizamos tanto las matemáticas del sistema como el aprovechamiento de la caché:
     \vspace{0.25cm}
     \begin{itemize}
@@ -425,7 +358,7 @@
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Fase 5 (\texttt{Multithreading}): Ejecución en Todos los Núcleos}
+\begin{frame}{Fase 4 (Multithreading): Ejecución en Todos los Núcleos}
     Repartimos la carga de trabajo entre todos los núcleos de la CPU mediante \textbf{OpenMP} (\texttt{\#pragma omp parallel for}):
     \vspace{0.25cm}
     \begin{itemize}
@@ -439,34 +372,67 @@
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Fase 5 (\texttt{Multithreading}): Trazas e Intel Advisor Finales}
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Tracy_Multithreads_1.png}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Tracy_Multithreads_3.png}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Multi200.png}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Multi200_3.png}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Multi400.png}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Multi400_3.png}%
+    }
+\end{frame}
+
+\begin{frame}{Fase 4: Gráfica Roofline Final en Intel Advisor}
     \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Trazas Finales (Tracy Profiler)}
-                \vspace{3.1cm}
+        \begin{column}{0.58\textwidth}
+            \begin{block}{Captura de Intel Advisor (Versión Final)}
+                \vspace{3.8cm}
                 \centering
-                \textit{[Insertar captura Tracy -- Versión Final]}
-                \vspace{3.1cm}
+                \textit{[Insertar aquí captura del diagrama Roofline / Survey final]}
+                \vspace{3.8cm}
             \end{block}
         \end{column}
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Roofline Final (Intel Advisor)}
-                \vspace{3.1cm}
-                \centering
-                \textit{[Insertar captura Advisor -- Versión Final]}
-                \vspace{3.1cm}
+        \begin{column}{0.38\textwidth}
+            \begin{block}{Resultado Final}
+                \begin{itemize}
+                    \item Todos los núcleos activos en paralelo combinando \textit{SoA} + \textit{AVX2} + \textit{OpenMP}.
+                    \item Aumento claro en rendimiento y aprovechamiento de la CPU.
+                \end{itemize}
             \end{block}
         \end{column}
     \end{columns}
-    \vspace{0.15cm}
-    \centering
-    \small \textbf{Resultado Final:} Todos los núcleos activos en paralelo combinando \textit{SoA} + \textit{AVX2} + \textit{OpenMP}.
 \end{frame}
 
 \section{Resultados, Demostración y Conclusiones}
 
 \begin{frame}{Evolución del Rendimiento por Rama del Proyecto}
-    Comparativa de tiempos por fotograma siguiendo las ramas de desarrollo en GitHub:
+    Comparativa de tiempos aproximados por fotograma según las capturas de Tracy Profiler:
     \vspace{0.2cm}
     \begin{table}
         \centering
@@ -475,13 +441,13 @@
             \toprule
             \textbf{Rama / Versión} & \textbf{Paso 10} & \textbf{Pasos 14--19} & \textbf{Tiempo Total} & \textbf{FPS} \\
             \midrule
-            1. \texttt{algoritmo-y-estructura-base} & \texttt{[X.XX ms]} & \texttt{[X.XX ms]} & \texttt{[XX.XX ms]} & \texttt{[XX]} \\
-            2. \texttt{optimizaciones-basicas} & \texttt{[X.XX ms]} & \texttt{[X.XX ms]} & \texttt{[XX.XX ms]} & \texttt{[XX]} \\
-            3. \texttt{SoA} (datos separados) & \texttt{[X.XX ms]} & \texttt{[X.XX ms]} & \texttt{[XX.XX ms]} & \texttt{[XX]} \\
-            4. \texttt{SIMD} (cálculo vectorial) & \texttt{[X.XX ms]} & \texttt{[X.XX ms]} & \texttt{[XX.XX ms]} & \texttt{[XX]} \\
-            5. \texttt{Multithreading} (\texttt{main}) & \texttt{[X.XX ms]} & \texttt{[X.XX ms]} & \texttt{[XX.XX ms]} & \texttt{[XXX]} \\
+            1. \texttt{optimizaciones-basicas} & \texttt{10.0 ms} & \texttt{46.0 ms} & \texttt{130.0 ms} & \texttt{7.7} \\
+            2. \texttt{SoA} (captura \texttt{Tracy\_AoS}) & \texttt{15.0 ms} & \texttt{90.0 ms} & \texttt{225.0 ms} & \texttt{4.4} \\
+            3. \texttt{SIMD} (cálculo vectorial) & \texttt{30.0 ms} & \texttt{170.0 ms} & \texttt{420.0 ms} & \texttt{2.4} \\
+            4. \texttt{Multithreading} (1) & \texttt{2.0 ms} & \texttt{10.0 ms} & \texttt{30.0 ms} & \texttt{33.3} \\
+            5. \texttt{Multithreading} (3) & \texttt{6.0 ms} & \texttt{35.0 ms} & \texttt{95.0 ms} & \texttt{10.5} \\
             \midrule
-            \textbf{Mejora Total Conseguida} & \textbf{\texttt{[X.Xx]}} & \textbf{\texttt{[X.Xx]}} & \textbf{\texttt{[X.Xx]}} & \textbf{\texttt{[+XXX \%]}} \\
+            \textbf{Mejora (Base vs. Multi 1)} & \textbf{\texttt{5.0x}} & \textbf{\texttt{4.6x}} & \textbf{\texttt{4.3x}} & \textbf{\texttt{+332 \%}} \\
             \bottomrule
         \end{tabular}
     \end{table}
@@ -499,10 +465,10 @@
             \end{block}
         \end{column}
         \begin{column}{0.48\textwidth}
-            \begin{block}{2. Verificación con Trazas e Intel Advisor}
+            \begin{block}{2. Verificación con Trazas, HWiNFO y Advisor}
                 \begin{itemize}
                     \item Comparación directa de tiempos por etapa en Tracy entre ramas.
-                    \item Comprobación en Intel Advisor del aumento de eficiencia vectorial y uso de núcleos.
+                    \item Monitorización de carga y volúmenes en HWiNFO y eficiencia vectorial en Intel Advisor.
                 \end{itemize}
             \end{block}
         \end{column}
@@ -512,7 +478,7 @@
 \begin{frame}{Conclusiones}
     \begin{itemize}
         \item \textbf{Fidelidad física en tiempo real:} La implementación del modelo de Jiang et al. (2020) logra simular mechones flexibles, volumen natural y choques complejos sin que el pelo se estire ni se atraviese.
-        \item \textbf{Importancia de medir antes de optimizar:} Las trazas de ejecución e Intel Advisor demostraron que el problema principal era cómo se organizaban los datos en memoria, no la dificultad matemática.
+        \item \textbf{Importancia de medir antes de optimizar:} Las trazas de ejecución, HWiNFO e Intel Advisor demostraron que el problema principal era cómo se organizaban los datos en memoria, no la dificultad matemática.
         \item \textbf{Escalabilidad:} Reorganizar la memoria (\textit{SoA}), vectorizar operaciones (\textit{AVX2}), aprovechar la simetría y repartir el trabajo entre núcleos (\textit{OpenMP}) ha permitido multiplicar los FPS y lograr una simulación fluida e interactiva.
     \end{itemize}
 \end{frame}
@@ -532,7 +498,7 @@
     \begin{block}{Herramientas y Repositorio en GitHub}
         \footnotesize
         \begin{itemize}
-            \item \textbf{Perfilado y análisis:} Intel Advisor (Roofline y Survey) y Tracy Profiler.
+            \item \textbf{Perfilado y monitorización:} Intel Advisor (Roofline y Survey), Tracy Profiler y HWiNFO.
             \item \textbf{Código fuente (5 ramas de evolución):} \url{https://github.com/ElPajaroLoco/StrandBasedHairSim}
         \end{itemize}
     \end{block}
