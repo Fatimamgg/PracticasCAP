@@ -1,0 +1,541 @@
+\documentclass[spanish, aspectratio=169]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{babel}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\lstset{
+    literate=
+      {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+      {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+      {ñ}{{\~n}}1 {Ñ}{{\~N}}1,
+    breaklines=true,
+    columns=fullflexible,
+    showstringspaces=false,
+    backgroundcolor=\color{purple!6},
+    frame=single,
+    rulecolor=\color{purple!35}
+}
+
+\usetheme{Madrid}
+
+\AtBeginSection[]
+{
+  \begin{frame}{Índice}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\title[Simulación de Pelo e Intel Advisor]{Simulación Física de Cabello en Tiempo Real}
+\subtitle{Del Modelo Matemático de Jiang et al. (2020) a la Optimización en CPU}
+\author[Adrian y Fátima]{Roberto Adrian Martín Dumitrascu \and Fátima Martín García - Gasco}
+\institute[UCM]{Universidad Complutense de Madrid}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+\begin{frame}{Contenido de la Presentación}
+    \tableofcontents
+\end{frame}
+
+\section{Aplicaciones y Contexto de Uso}
+
+\begin{frame}{Aplicaciones en Tiempo Real: Videojuegos}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{\texttt{[Nombre del Videojuego 1]}}
+                \begin{center}
+                    \framebox(165,95){\textit{[Insertar foto del videojuego 1]}}
+                \end{center}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{\texttt{[Nombre del Videojuego 2]}}
+                \begin{center}
+                    \framebox(165,95){\textit{[Insertar foto del videojuego 2]}}
+                \end{center}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Base Científica y Modelo Físico del Cabello}
+
+\begin{frame}{Base Científica: Artículo de Referencia}
+    El simulador implementa y adapta el método propuesto en:
+    \begin{block}{\textit{Real-Time Hair Simulation with Heptadiagonal Decomposition on Mass Spring System}}
+        \textbf{Autores:} Jianwei Jiang, Bin Sheng, Ping Li, Lizhuang Ma, Xin Tong y Enhua Wu \\
+        \textbf{Publicación:} \textit{Graphical Models}, vol. 111, 2020.
+    \end{block}
+    \vspace{0.2cm}
+    \textbf{Aportaciones clave del artículo que aplicamos en nuestro código:}
+    \begin{itemize}
+        \item \textbf{Cálculo directo por mechón:} Sustituye los métodos iterativos lentos por una resolución directa en dos barridos aprovechando la estructura en banda de cada pelo.
+        \item \textbf{Enfoque híbrido para el contacto:} Combina el control global de volumen (estilo fluido) con choques detallados entre segmentos individuales.
+        \item \textbf{Fricción realista en dos pasos:} Corrige primero la velocidad y después la posición al chocar con objetos sólidos para evitar deslizamientos artificiales.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Cómo Representamos Cada Mechón de Pelo}
+    Cada pelo se divide en una cadena de puntos conectados por muelles, partiendo de una raíz fija en la cabeza ($\nu_0 = 0$):
+    \vspace{0.25cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Puntos Reales y Virtuales}
+                \begin{itemize}
+                    \item \textbf{Puntos reales:} Definen la forma visible del mechón y participan en los choques.
+                    \item \textbf{Puntos virtuales:} Puntos auxiliares intercalados para evitar que el pelo se aplaste al doblarse o girar.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Cuatro Tipos de Muelles (Modelo de Selle)}
+                \begin{itemize}
+                    \item \textbf{De borde:} Mantienen la longitud de cada tramo.
+                    \item \textbf{De flexión:} Controlan cuánto se curva el pelo.
+                    \item \textbf{De torsión:} Conservan el rizo y el giro.
+                    \item \textbf{De altitud:} Evitan que la estructura colapse sobre sí misma.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Qué Ocurre en Cada Fotograma de la Simulación}
+    En cada salto de tiempo ($\Delta t$), la melena atraviesa cinco grandes etapas:
+    \vspace{0.2cm}
+    \begin{enumerate}
+        \item \textbf{Pasos 1 al 9 -- Movimiento e Inercia:} Cálculo de gravedad, viento, resistencia del aire y fuerzas internas de los muelles mediante sub-pasos pequeños.
+        \item \textbf{Paso 10 -- Evitar que el Pelo se Estire:} Corrección rápida de distancias para que los mechones no parezcan gomas elásticas.
+        \item \textbf{Paso 11 -- Búsqueda de Vecinos:} Clasificación espacial de los puntos en una rejilla 3D para saber quién está cerca de quién.
+        \item \textbf{Pasos 12 y 13 -- Volumen y Cohesión:} Evita que toda la melena se aplaste en un solo punto y suaviza el movimiento entre pelos cercanos.
+        \item \textbf{Pasos 14 al 19 -- Choques y Rozamiento:} Impide que los pelos se atraviesen entre sí o entren dentro de la cabeza y objetos móviles.
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Pasos 1--10: Movimiento Interno y Control de Longitud}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Pasos 1--9: Sistema en Banda}
+                \begin{itemize}
+                    \item Cada punto solo está unido a sus vecinos cercanos ($|j - i| \le 3$).
+                    \item Esto genera una matriz con solo \textbf{7 diagonales con datos} (heptadiagonal).
+                    \item Gracias a ello, cada mechón se resuelve con un barrido de ida y otro de vuelta, sin iterar cientos de veces.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Paso 10: Corrección de Longitud}
+                Si un tramo se estira o encoge más de un margen permitido ($\varepsilon$):
+                \[C = d - L_0, \qquad \lambda = -\frac{C}{\nu_i + \nu_j}\]
+                \[\Delta\mathbf{X}_i = -\nu_i \lambda \hat{\mathbf{r}}, \qquad \Delta\mathbf{X}_j = +\nu_j \lambda \hat{\mathbf{r}}\]
+                Después se ajusta la velocidad según el desplazamiento corregido:
+                \[\mathbf{V}_i \leftarrow \mathbf{V}_i + \frac{\mathbf{X}_i - \mathbf{X}_i^{\text{ant}}}{\Delta t}\]
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Pasos 11--13: Búsqueda Espacial, Volumen y Viscosidad}
+    \begin{itemize}
+        \item \textbf{Paso 11 (Rejilla Espacial):} El espacio 3D se divide en cubos pequeños para encontrar los puntos cercanos sin tener que comparar todos contra todos.
+        \item \textbf{Paso 12 (Conservación del Volumen):}
+        \begin{itemize}
+            \item Se mide cuántos puntos se acumulan en una misma zona: si hay demasiados juntos, se aplica una fuerza suave de separación para mantener el esponjado natural de la melena.
+            \item Tras separar los puntos, se vuelve a ejecutar el Paso 10 para que ningún pelo haya cambiado su longitud.
+        \end{itemize}
+        \item \textbf{Paso 13 (Viscosidad entre Hebras):} Los pelos muy cercanos tienden a moverse juntos por rozamiento y electricidad estática, promediando ligeramente sus velocidades:
+        \[\mathbf{V}_i^{\text{nuevo}} = \mathbf{V}_i + c_{\text{visc}}\, r_0^3 \sum_{j} (\mathbf{V}_j - \mathbf{V}_i)\, W(\Vert{}\mathbf{X}_i - \mathbf{X}_j\Vert{}, h)\]
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Pasos 14--19: Choques Pelo-Pelo y Pelo-Sólido}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{Paso 14: Choques entre Pelos}
+                Se vigila la distancia entre tramos reales de distintos mechones:
+                \begin{enumerate}
+                    \item \textbf{Limpieza:} Se descartan parejas que ya se han separado.
+                    \item \textbf{Registro persistente:} Las parejas cercanas se guardan de un fotograma a otro para no buscarlas desde cero.
+                    \item \textbf{Separación y roce:} Si dos pelos se tocan ($d < 2r_0$), se empujan en sentidos opuestos y se aplica rozamiento.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{block}{Pasos 15--19: Choques con Sólidos}
+                Se repiten varias pasadas contra la cabeza y la esfera móvil:
+                \begin{itemize}
+                    \item \textbf{Pasos 15--16:} Si un punto entra en el sólido, se expulsa hacia la superficie y se frena su deslizamiento lateral por fricción.
+                    \item \textbf{Pasos 17--19:} Se comprueba también el tramo entero entre dos puntos para evitar que un pelo corte el borde del sólido.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Fase 1: Versión Inicial y Diagnóstico}
+
+\begin{frame}{Fase 1 (\texttt{algoritmo-y-estructura-base}): Diseño Inicial}
+    La primera versión funcional priorizó la claridad del código frente al rendimiento:
+    \vspace{0.25cm}
+    \begin{itemize}
+        \item \textbf{Datos agrupados por partícula (\textit{AoS}):} Cada mechón era una lista de estructuras completas con posición, velocidad, vectores auxiliares y parámetros mezclados ($100$ bytes por punto).
+        \item \textbf{Búsqueda espacial con listas enlazadas:} La tabla hash recorría cadenas dispersas en memoria para encontrar vecinos.
+        \item \textbf{Reserva constante de memoria:} En cada fotograma se creaban y destruían cientos de listas dinámicas para vecinos, parejas de choque y matrices temporales.
+        \item \textbf{Resultado:} Simulación físicamente estable, pero demasiado lenta para interactuar con fluidez en tiempo real.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Fase 1: Medición Inicial con Trazas de Ejecución (Tracy)}
+    Al instrumentar el código con \textbf{Tracy Profiler} identificamos exactamente qué partes consumían casi todo el tiempo del fotograma:
+    \vspace{0.2cm}
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{l c c >{\centering\arraybackslash}m{4.8cm}}
+            \toprule
+            \textbf{Etapa de la Simulación} & \textbf{Tiempo Base} & \textbf{\% Frame} & \textbf{Causa Principal} \\
+            \midrule
+            Pasos 1--9 (Dinámica de hebra) & \texttt{[X.XX ms]} & \texttt{[XX \%]} & Resolución de matriz completa por sub-paso \\
+            \textbf{Paso 10 (Longitud)} & \texttt{[X.XX ms]} & \texttt{[XX \%]} & Demasiadas pasadas + creación de listas \\
+            Pasos 11--13 (Volumen y viscosidad) & \texttt{[X.XX ms]} & \texttt{[XX \%]} & Listas de vecinos creadas cada fotograma \\
+            \textbf{Pasos 14--19 (Choques)} & \texttt{[X.XX ms]} & \texttt{[XX \%]} & Búsqueda muy amplia + saltos en memoria \\
+            \midrule
+            \textbf{Total por Fotograma} & \texttt{[XX.XX ms]} & \textbf{100 \%} & \texttt{[XX FPS]} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+\begin{frame}{Fase 1: Detalle de Trazas de Ejecución (Tracy)}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+            \begin{block}{Captura Inicial en Tracy Profiler}
+                \vspace{3.8cm}
+                \centering
+                \textit{[Insertar aquí captura de las trazas de la Fase 1]}
+                \vspace{3.8cm}
+            \end{block}
+        \end{column}
+        \begin{column}{0.38\textwidth}
+            \begin{block}{Conclusiones de las Trazas}
+                \begin{itemize}
+                    \item El cuello de botella no era una sola función, sino la suma de \textbf{Pasos 14--19}, \textbf{Paso 10} y \textbf{Paso 12}.
+                    \item Gran parte del tiempo se perdía gestionando memoria y esperando datos de RAM, no haciendo cálculos.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Fase 1: Diagnóstico Inicial con Intel Advisor}
+    Para saber por qué el procesador no aprovechaba toda su potencia, analizamos la versión base con \textbf{Intel Advisor}:
+    \vspace{0.25cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Análisis de Bucles (\textit{Survey})}
+                \begin{itemize}
+                    \item Los bucles principales trabajaban \textbf{dato a dato} en lugar de procesar varios a la vez.
+                    \item Al estar los datos mezclados por partícula, el compilador no podía agrupar las operaciones matemáticas.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Gráfica de Techo (\textit{Roofline})}
+                \begin{itemize}
+                    \item Intensidad de cálculo: \texttt{[X.XX FLOP/Byte]}.
+                    \item Rendimiento alcanzado: \texttt{[XX.XX GFLOPS]}.
+                    \item Los bucles estaban frenados por la velocidad de lectura de memoria (\textbf{limitados por memoria}), muy lejos del máximo del procesador.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Fase 1: Gráfica Roofline Inicial en Intel Advisor}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+            \begin{block}{Captura de Intel Advisor (Versión Base)}
+                \vspace{3.8cm}
+                \centering
+                \textit{[Insertar aquí captura del diagrama Roofline / Survey inicial]}
+                \vspace{3.8cm}
+            \end{block}
+        \end{column}
+        \begin{column}{0.38\textwidth}
+            \begin{block}{Qué Nos Indica la Gráfica}
+                \begin{itemize}
+                    \item Los puntos situados a la izquierda indican que el procesador pasa más tiempo esperando datos que calculando.
+                    \item Objetivo: reorganizar los datos para mover esos puntos hacia arriba y hacia la derecha.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Evolución por Ramas de Optimización}
+
+\begin{frame}{Fase 2 (\texttt{optimizaciones-basicas}): Limpieza y Caché Plana}
+    En la segunda rama atacamos el desperdicio de memoria y las comprobaciones redundantes sin cambiar aún la estructura global:
+    \vspace{0.25cm}
+    \begin{itemize}
+        \item \textbf{Compactación de partículas:} Eliminamos campos que no se usaban en el bucle de simulación (de $100$ bytes a $48$ bytes por partícula), cabiendo más del doble en cada línea de caché.
+        \item \textbf{Rejilla espacial más rápida:} Tabla potencia de dos (operaciones rápidas de bits en lugar de divisiones) y copia contigua de posiciones (\texttt{cachedPos}) para consultar vecinos sin saltar entre mechones.
+        \item \textbf{Búsqueda más ajustada en Paso 14:} Reducción del radio de búsqueda de parejas de $3h$ a $h$, recortando drásticamente las celdas revisadas.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Fase 2: Medición Intermedia (Tracy e Intel Advisor)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Trazas Intermedias (Tracy)}
+                \vspace{3.1cm}
+                \centering
+                \textit{[Insertar captura Tracy -- Fase 2]}
+                \vspace{3.1cm}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Análisis Intermedio (Intel Advisor)}
+                \vspace{3.1cm}
+                \centering
+                \textit{[Insertar captura Advisor -- Fase 2]}
+                \vspace{3.1cm}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \centering
+    \small \textbf{Resultado Fase 2:} Bajada notable en \texttt{Paso 11} y \texttt{Paso 14}, pero los bucles siguen siendo escalares (1 dato por ciclo).
+\end{frame}
+
+\begin{frame}{Fase 3 (\texttt{SoA}): Reorganización de los Datos en Memoria}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Antes (\textit{AoS}): Todo Mezclado por Punto}
+                \texttt{[X0, V0, nu0, lam0 | X1, V1, nu1, ...]}
+                \vspace{0.2cm}
+                \begin{itemize}
+                    \item Al leer solo las posiciones, la caché del procesador cargaba también velocidades y otros datos que no hacían falta en ese momento.
+                    \item Se desaprovechaba gran parte del ancho de banda de memoria.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Después (\textit{SoA}): Listas Separadas por Dato}
+                \texttt{posX: [x0, x1, x2, x3, x4, x5, x6, x7]} \\
+                \texttt{posY: [y0, y1, y2, y3, y4, y5, y6, y7]} \\
+                \texttt{posZ: [z0, z1, z2, z3, z4, z5, z6, z7]}
+                \vspace{0.2cm}
+                \begin{itemize}
+                    \item Cada propiedad tiene su propio bloque continuo en memoria (\texttt{t\_melena}).
+                    \item Los puntos equivalentes de distintos mechones quedan juntos y se separan puntos reales de virtuales.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Fase 3 (\texttt{SoA}): Rejilla por Ordenación y Búferes Fijos}
+    Junto con la estructura \texttt{t\_melena}, rediseñamos las estructuras auxiliares:
+    \vspace{0.25cm}
+    \begin{itemize}
+        \item \textbf{Rejilla espacial por conteo (\textit{Counting Sort}):} En lugar de listas enlazadas con saltos aleatorios, los puntos reales se ordenan de forma contigua en memoria según la celda en la que caen, usando claves compactas de $64$ bits.
+        \item \textbf{Búferes fijos de choque (\texttt{CollisionBuffer}):} Las parejas persistentes y los acumuladores de empuje se reservan una sola vez al inicio y se reutilizan en todos los fotogramas.
+        \item \textbf{Reutilización de memoria temporal:} En el Paso 10 se reutilizan los vectores auxiliares del sistema lineal para no pedir memoria nueva.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Fase 3 (\texttt{SoA}): Medición Intermedia (Tracy e Intel Advisor)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Trazas Intermedias (Tracy)}
+                \vspace{3.1cm}
+                \centering
+                \textit{[Insertar captura Tracy -- Rama SoA]}
+                \vspace{3.1cm}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Análisis Intermedio (Intel Advisor)}
+                \vspace{3.1cm}
+                \centering
+                \textit{[Insertar captura Advisor -- Rama SoA]}
+                \vspace{3.1cm}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \centering
+    \small \textbf{Resultado Rama \texttt{SoA}:} Mejora fuerte en localidad de caché y preparación directa para vectorización.
+\end{frame}
+
+\begin{frame}{Fase 4 (\texttt{SIMD}): Cálculo Vectorial en Procesador (AVX2)}
+    Con los datos ordenados en bloques continuos (\textit{SoA}), activamos el cálculo vectorial mediante directivas \texttt{\#pragma omp simd}:
+    \vspace{0.25cm}
+    \begin{itemize}
+        \item \textbf{8 puntos a la vez por instrucción:} El procesador opera simultáneamente sobre \textbf{8 valores decimales} en registros vectoriales de $256$ bits (\textbf{AVX2 + FMA}) en cada ciclo.
+        \item \textbf{Funciones vectorizables y reducción:} Se marcaron las funciones matemáticas de densidad (\texttt{W} y \texttt{gradientW}) con \texttt{declare simd} y se vectorizaron los sumatorios de volumen y viscosidad (\texttt{reduction(+:...)}).
+        \item \textbf{Menos operaciones costosas:} Se precalculan constantes de las fórmulas y se comparan distancias al cuadrado para evitar raíces cuadradas innecesarias.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Fase 4 (\texttt{SIMD}): Medición Intermedia (Tracy e Intel Advisor)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Trazas Intermedias (Tracy)}
+                \vspace{3.1cm}
+                \centering
+                \textit{[Insertar captura Tracy -- Rama SIMD]}
+                \vspace{3.1cm}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Análisis Intermedio (Intel Advisor)}
+                \vspace{3.1cm}
+                \centering
+                \textit{[Insertar captura Advisor -- Rama SIMD]}
+                \vspace{3.1cm}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \centering
+    \small \textbf{Resultado Rama \texttt{SIMD}:} Los bucles pasan de escalares a vectoriales (AVX2) y suben en el diagrama \textit{Roofline}.
+\end{frame}
+
+\begin{frame}{Fase 5 (\texttt{Multithreading}): Simetría y Trabajo por Bloques}
+    En la rama final (\texttt{Multithreading} / \texttt{main}) optimizamos tanto las matemáticas del sistema como el aprovechamiento de la caché:
+    \vspace{0.25cm}
+    \begin{itemize}
+        \item \textbf{Descomposición simétrica (Cholesky):} Como la matriz de rigidez es simétrica, solo guardamos y calculamos la mitad inferior ($4$ diagonales en lugar de $7$), reduciendo casi a la mitad el trabajo y la memoria.
+        \item \textbf{Agrupación en bloques de 16 mechones (\textit{Tiling}):} Los mechones se procesan en grupos de $16$ para que quepan enteros en la memoria caché rápida y se vectoricen de forma natural.
+        \item \textbf{Búsqueda única por punto medio:} En los choques pelo-pelo, cada segmento realiza una sola consulta desde su centro en lugar de dos desde sus extremos, usando listas fijas sin reservas dinámicas.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Fase 5 (\texttt{Multithreading}): Ejecución en Todos los Núcleos}
+    Repartimos la carga de trabajo entre todos los núcleos de la CPU mediante \textbf{OpenMP} (\texttt{\#pragma omp parallel for}):
+    \vspace{0.25cm}
+    \begin{itemize}
+        \item \textbf{Mechones independientes (Pasos 1--10):} Cada núcleo procesa sus propios bloques de $16$ mechones sin interferir con los demás (\texttt{schedule(static)}).
+        \item \textbf{Cálculo paralelo de rejilla, volumen y viscosidad (Pasos 11--13):} Construcción paralela del \textit{Counting Sort} y reparto dinámico (\texttt{schedule(guided)}) para equilibrar zonas con distinta densidad de pelos.
+        \item \textbf{Choques seguros sin conflictos (Pasos 14--19):}
+        \begin{itemize}
+            \item En los choques pelo-pelo se acumulan los empujes de forma atómica antes de mover los puntos.
+            \item En los choques con sólidos se reparten mechones completos por hilo para evitar que dos hilos modifiquen a la vez un mismo segmento.
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Fase 5 (\texttt{Multithreading}): Trazas e Intel Advisor Finales}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Trazas Finales (Tracy Profiler)}
+                \vspace{3.1cm}
+                \centering
+                \textit{[Insertar captura Tracy -- Versión Final]}
+                \vspace{3.1cm}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Roofline Final (Intel Advisor)}
+                \vspace{3.1cm}
+                \centering
+                \textit{[Insertar captura Advisor -- Versión Final]}
+                \vspace{3.1cm}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \centering
+    \small \textbf{Resultado Final:} Todos los núcleos activos en paralelo combinando \textit{SoA} + \textit{AVX2} + \textit{OpenMP}.
+\end{frame}
+
+\section{Resultados, Demostración y Conclusiones}
+
+\begin{frame}{Evolución del Rendimiento por Rama del Proyecto}
+    Comparativa de tiempos por fotograma siguiendo las ramas de desarrollo en GitHub:
+    \vspace{0.2cm}
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{>{\raggedright\arraybackslash}m{4.5cm} c c c c}
+            \toprule
+            \textbf{Rama / Versión} & \textbf{Paso 10} & \textbf{Pasos 14--19} & \textbf{Tiempo Total} & \textbf{FPS} \\
+            \midrule
+            1. \texttt{algoritmo-y-estructura-base} & \texttt{[X.XX ms]} & \texttt{[X.XX ms]} & \texttt{[XX.XX ms]} & \texttt{[XX]} \\
+            2. \texttt{optimizaciones-basicas} & \texttt{[X.XX ms]} & \texttt{[X.XX ms]} & \texttt{[XX.XX ms]} & \texttt{[XX]} \\
+            3. \texttt{SoA} (datos separados) & \texttt{[X.XX ms]} & \texttt{[X.XX ms]} & \texttt{[XX.XX ms]} & \texttt{[XX]} \\
+            4. \texttt{SIMD} (cálculo vectorial) & \texttt{[X.XX ms]} & \texttt{[X.XX ms]} & \texttt{[XX.XX ms]} & \texttt{[XX]} \\
+            5. \texttt{Multithreading} (\texttt{main}) & \texttt{[X.XX ms]} & \texttt{[X.XX ms]} & \texttt{[XX.XX ms]} & \texttt{[XXX]} \\
+            \midrule
+            \textbf{Mejora Total Conseguida} & \textbf{\texttt{[X.Xx]}} & \textbf{\texttt{[X.Xx]}} & \textbf{\texttt{[X.Xx]}} & \textbf{\texttt{[+XXX \%]}} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+\begin{frame}{Demostración en Vivo}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{1. Simulador Interactivo en OpenGL}
+                \begin{itemize}
+                    \item Visualización en tiempo real de la melena con puntos reales y virtuales (\texttt{V}).
+                    \item Activación y control de dirección/fuerza del viento (\texttt{T} y flechas).
+                    \item Movimiento de la esfera colisionadora (\texttt{W/A/S/D/Q/E}) y respuesta de choques pelo-pelo.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{2. Verificación con Trazas e Intel Advisor}
+                \begin{itemize}
+                    \item Comparación directa de tiempos por etapa en Tracy entre ramas.
+                    \item Comprobación en Intel Advisor del aumento de eficiencia vectorial y uso de núcleos.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Conclusiones}
+    \begin{itemize}
+        \item \textbf{Fidelidad física en tiempo real:} La implementación del modelo de Jiang et al. (2020) logra simular mechones flexibles, volumen natural y choques complejos sin que el pelo se estire ni se atraviese.
+        \item \textbf{Importancia de medir antes de optimizar:} Las trazas de ejecución e Intel Advisor demostraron que el problema principal era cómo se organizaban los datos en memoria, no la dificultad matemática.
+        \item \textbf{Escalabilidad:} Reorganizar la memoria (\textit{SoA}), vectorizar operaciones (\textit{AVX2}), aprovechar la simetría y repartir el trabajo entre núcleos (\textit{OpenMP}) ha permitido multiplicar los FPS y lograr una simulación fluida e interactiva.
+    \end{itemize}
+\end{frame}
+
+\section{Bibliografía y Código Fuente}
+
+\begin{frame}{Bibliografía y Repositorio del Proyecto}
+    \begin{block}{Referencias Científicas}
+        \footnotesize
+        \begin{itemize}
+            \item \textbf{Jiang, J., Sheng, B., Li, P., Ma, L., Tong, X., \& Wu, E.} (2020). \textit{Real-Time Hair Simulation with Heptadiagonal Decomposition on Mass Spring System}. Graphical Models, 111, 101077. \url{https://doi.org/10.1016/j.gmod.2020.101077}
+            \item \textbf{Selle, A., Lentine, M., \& Fedkiw, R.} (2008). \textit{A Mass Spring Model for Hair Simulation}. ACM Transactions on Graphics (TOG), 27(3), 64.
+            \item \textbf{Macklin, M., \& Müller, M.} (2013). \textit{Position Based Fluids}. ACM Transactions on Graphics (TOG), 32(4), 104.
+        \end{itemize}
+    \end{block}
+    \vspace{0.15cm}
+    \begin{block}{Herramientas y Repositorio en GitHub}
+        \footnotesize
+        \begin{itemize}
+            \item \textbf{Perfilado y análisis:} Intel Advisor (Roofline y Survey) y Tracy Profiler.
+            \item \textbf{Código fuente (5 ramas de evolución):} \url{https://github.com/ElPajaroLoco/StrandBasedHairSim}
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\end{document}
