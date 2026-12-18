@@ -1,0 +1,10 @@
+\frametitle{Código fuente: pelo.cpp}
+\lstinputlisting[
+        language=C++,
+        basicstyle=\ttfamily\scriptsize,
+        keywordstyle=\color{blue}\bfseries,
+        commentstyle=\color{gray},
+        breaklines=true,
+        numbers=left,
+        numberstyle=\tiny\color{gray}
+    ]{EstructuraFinal.cpp}

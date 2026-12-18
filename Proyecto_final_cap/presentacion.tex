@@ -33,7 +33,7 @@
   \end{frame}
 }
 
-\title[Simulación de Pelo e Intel Advisor]{Simulación Física de Cabello en Tiempo Real}
+\title[Simulación de Pelo en CPU]{Simulación Física de Cabello en Tiempo Real}
 \subtitle{Del Modelo Matemático de Jiang et al. (2020) a la Optimización en CPU}
 \author[Adrian y Fátima]{Roberto Adrian Martín Dumitrascu \and Fátima Martín García - Gasco}
 \institute[UCM]{Universidad Complutense de Madrid}
@@ -51,23 +51,16 @@
 
 \section{Aplicaciones y Contexto de Uso}
 
-\begin{frame}{Aplicaciones en Tiempo Real: Videojuegos}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{block}{\texttt{[Nombre del Videojuego 1]}}
-                \begin{center}
-                    \framebox(165,95){\textit{[Insertar foto del videojuego 1]}}
-                \end{center}
-            \end{block}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \begin{block}{\texttt{[Nombre del Videojuego 2]}}
-                \begin{center}
-                    \framebox(165,95){\textit{[Insertar foto del videojuego 2]}}
-                \end{center}
-            \end{block}
-        \end{column}
-    \end{columns}
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{juego1.png}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{juego2.png}%
+    }
 \end{frame}
 
 \section{Base Científica y Modelo Físico del Cabello}
@@ -116,11 +109,11 @@
     En cada salto de tiempo ($\Delta t$), la melena atraviesa cinco grandes etapas:
     \vspace{0.2cm}
     \begin{enumerate}
-        \item \textbf{Pasos 1 al 9 -- Movimiento e Inercia:} Cálculo de gravedad, viento, resistencia del aire y fuerzas internas de los muelles mediante sub-pasos pequeños.
-        \item \textbf{Paso 10 -- Evitar que el Pelo se Estire:} Corrección rápida de distancias para que los mechones no parezcan gomas elásticas.
-        \item \textbf{Paso 11 -- Búsqueda de Vecinos:} Clasificación espacial de los puntos en una rejilla 3D para saber quién está cerca de quién.
-        \item \textbf{Pasos 12 y 13 -- Volumen y Cohesión:} Evita que toda la melena se aplaste en un solo punto y suaviza el movimiento entre pelos cercanos.
-        \item \textbf{Pasos 14 al 19 -- Choques y Rozamiento:} Impide que los pelos se atraviesen entre sí o entren dentro de la cabeza y objetos móviles.
+        \item \textbf{Pasos 1 al 9 - Movimiento e Inercia:} Cálculo de gravedad, viento, resistencia del aire y fuerzas internas de los muelles mediante sub-pasos pequeños.
+        \item \textbf{Paso 10 - Evitar que el Pelo se Estire:} Corrección rápida de distancias para que los mechones no parezcan gomas elásticas.
+        \item \textbf{Paso 11 - Búsqueda de Vecinos:} Clasificación espacial de los puntos en una rejilla 3D para saber quién está cerca de quién.
+        \item \textbf{Pasos 12 y 13 - Volumen y Cohesión:} Evita que toda la melena se aplaste en un solo punto y suaviza el movimiento entre pelos cercanos.
+        \item \textbf{Pasos 14 al 19 - Choques y Rozamiento:} Impide que los pelos se atraviesen entre sí o entren dentro de la cabeza y objetos móviles.
     \end{enumerate}
 \end{frame}
 
@@ -230,87 +223,39 @@
     }
 \end{frame}
 
-\begin{frame}{Fase 1: Diagnóstico Inicial con Intel Advisor}
-    Para saber por qué el procesador no aprovechaba toda su potencia, analizamos la versión base con \textbf{Intel Advisor}:
+\begin{frame}{Fase 1: Comparación de Rendimiento (FPS) vs. Consumo (Vatios)}
+    Análisis de la eficiencia energética en \texttt{optimizaciones-basicas} a partir de los datos de \textbf{Tracy Profiler} y \textbf{HWiNFO}:
     \vspace{0.25cm}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Análisis de Bucles (\textit{Survey})}
-                \begin{itemize}
-                    \item Los bucles principales trabajaban \textbf{dato a dato} en lugar de procesar varios a la vez.
-                    \item Al estar los datos mezclados por partícula, el compilador no podía agrupar las operaciones matemáticas.
-                \end{itemize}
-            \end{block}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Gráfica de Techo (\textit{Roofline})}
-                \begin{itemize}
-                    \item Intensidad de cálculo: \texttt{[X.XX FLOP/Byte]}.
-                    \item Rendimiento alcanzado: \texttt{[XX.XX GFLOPS]}.
-                    \item Los bucles estaban frenados por la velocidad de lectura de memoria (\textbf{limitados por memoria}), muy lejos del máximo del procesador.
-                \end{itemize}
-            \end{block}
-        \end{column}
-    \end{columns}
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{l c c c}
+            \toprule
+            \textbf{Métrica} & \textbf{Valor Medido} & \textbf{Eficiencia (FPS / W)} & \textbf{Fuente} \\
+            \midrule
+            Tiempo por fotograma & \texttt{130.0 ms} & -- & Tracy Profiler \\
+            Tasa de fotogramas & \texttt{7.7 FPS} & -- & Tracy Profiler \\
+            Consumo CPU (Actual) & \texttt{20.26 W} & \texttt{0.38 FPS/W} & HWiNFO \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+    \vspace{0.2cm}
+    \begin{block}{Interpretación}
+        \begin{itemize}
+            \item Con solo un núcleo/hilo saturado y accesos a memoria poco eficientes (\textit{AoS}), el procesador consume energía principalmente esperando datos de RAM en lugar de generar más fotogramas por vatio.
+        \end{itemize}
+    \end{block}
 \end{frame}
 
-\begin{frame}{Fase 1: Gráfica Roofline Inicial en Intel Advisor}
-    \begin{columns}[T]
-        \begin{column}{0.58\textwidth}
-            \begin{block}{Captura de Intel Advisor (Versión Base)}
-                \vspace{3.8cm}
-                \centering
-                \textit{[Insertar aquí captura del diagrama Roofline / Survey inicial]}
-                \vspace{3.8cm}
-            \end{block}
-        \end{column}
-        \begin{column}{0.38\textwidth}
-            \begin{block}{Qué Nos Indica la Gráfica}
-                \begin{itemize}
-                    \item Los puntos situados a la izquierda indican que el procesador pasa más tiempo esperando datos que calculando.
-                    \item Objetivo: reorganizar los datos para mover esos puntos hacia arriba y hacia la derecha.
-                \end{itemize}
-            \end{block}
-        \end{column}
-    \end{columns}
-\end{frame}
+\section{Depuración: Qué Estaba Mal en las Primeras Mediciones}
 
-\section{Evolución por Ramas de Optimización}
-
-\begin{frame}{Fase 2 (SoA): Reorganización de los Datos en Memoria}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Antes (\textit{AoS}): Todo Mezclado por Punto}
-                \texttt{[X0, V0, nu0, lam0 | X1, V1, nu1, ...]}
-                \vspace{0.2cm}
-                \begin{itemize}
-                    \item Al leer solo las posiciones, la caché del procesador cargaba también velocidades y otros datos que no hacían falta en ese momento.
-                    \item Se desaprovechaba gran parte del ancho de banda de memoria.
-                \end{itemize}
-            \end{block}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Después (\textit{SoA}): Listas Separadas por Dato}
-                \texttt{posX: [x0, x1, x2, x3, x4, x5, x6, x7]} \\
-                \texttt{posY: [y0, y1, y2, y3, y4, y5, y6, y7]} \\
-                \texttt{posZ: [z0, z1, z2, z3, z4, z5, z6, z7]}
-                \vspace{0.2cm}
-                \begin{itemize}
-                    \item Cada propiedad tiene su propio bloque continuo en memoria (\texttt{t\_melena}).
-                    \item Los puntos equivalentes de distintos mechones quedan juntos y se separan puntos reales de virtuales.
-                \end{itemize}
-            \end{block}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-\begin{frame}{Fase 2 (SoA): Rejilla por Ordenación y Búferes Fijos}
-    Junto con la estructura \texttt{t\_melena}, rediseñamos las estructuras auxiliares:
-    \vspace{0.25cm}
+\begin{frame}{Qué Estaba Mal en las Primeras Mediciones}
+    Al revisar las trazas iniciales detectamos comportamientos anómalos (\textbf{SoA} y \textbf{SIMD} parecían más lentos que la versión base en las capturas previas):
+    \vspace{0.2cm}
     \begin{itemize}
-        \item \textbf{Rejilla espacial por conteo (\textit{Counting Sort}):} En lugar de listas enlazadas con saltos aleatorios, los puntos reales se ordenan de forma contigua en memoria según la celda en la que caen, usando claves compactas de $64$ bits.
-        \item \textbf{Búferes fijos de choque (\texttt{CollisionBuffer}):} Las parejas persistentes y los acumuladores de empuje se reservan una sola vez al inicio y se reutilizan en todos los fotogramas.
-        \item \textbf{Reutilización de memoria temporal:} En el Paso 10 se reutilizan los vectores auxiliares del sistema lineal para no pedir memoria nueva.
+        \item \textbf{Error en el código / instrumentación:} Existía un fallo que distorsionaba las mediciones y generaba sobrecarga artificial en las ramas intermedias (\texttt{Tracy\_AoS.png}: $225$ ms y \texttt{Tracy\_SIMD.png}: $420$ ms).
+        \item \textbf{Inconsistencia entre fases:} Los tiempos de \texttt{QueryNeighbors} y los bucles de choque no reflejaban la mejora real de reorganizar la memoria y vectorizar.
+        \item \textbf{Solución aplicada:} Corregimos el código y repetimos todas las pruebas con las mismas condiciones en OpenGL, Tracy y HWiNFO.
     \end{itemize}
 \end{frame}
 
@@ -326,16 +271,6 @@
     }
 \end{frame}
 
-\begin{frame}{Fase 3 (SIMD): Cálculo Vectorial en Procesador (AVX2)}
-    Con los datos ordenados en bloques continuos (\textit{SoA}), activamos el cálculo vectorial mediante directivas \texttt{\#pragma omp simd}:
-    \vspace{0.25cm}
-    \begin{itemize}
-        \item \textbf{8 puntos a la vez por instrucción:} El procesador opera simultáneamente sobre \textbf{8 valores decimales} en registros vectoriales de $256$ bits (\textbf{AVX2 + FMA}) en cada ciclo.
-        \item \textbf{Funciones vectorizables y reducción:} Se marcaron las funciones matemáticas de densidad (\texttt{W} y \texttt{gradientW}) con \texttt{declare simd} y se vectorizaron los sumatorios de volumen y viscosidad (\texttt{reduction(+:...)}).
-        \item \textbf{Menos operaciones costosas:} Se precalculan constantes de las fórmulas y se comparan distancias al cuadrado para evitar raíces cuadradas innecesarias.
-    \end{itemize}
-\end{frame}
-
 \begin{frame}[plain]
     \makebox[\textwidth][c]{%
         \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Tracy_SIMD.png}%
@@ -346,30 +281,6 @@
     \makebox[\textwidth][c]{%
         \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{SIMD.png}%
     }
-\end{frame}
-
-\begin{frame}{Fase 4 (Multithreading): Simetría y Trabajo por Bloques}
-    En la rama final (\texttt{Multithreading} / \texttt{main}) optimizamos tanto las matemáticas del sistema como el aprovechamiento de la caché:
-    \vspace{0.25cm}
-    \begin{itemize}
-        \item \textbf{Descomposición simétrica (Cholesky):} Como la matriz de rigidez es simétrica, solo guardamos y calculamos la mitad inferior ($4$ diagonales en lugar de $7$), reduciendo casi a la mitad el trabajo y la memoria.
-        \item \textbf{Agrupación en bloques de 16 mechones (\textit{Tiling}):} Los mechones se procesan en grupos de $16$ para que quepan enteros en la memoria caché rápida y se vectoricen de forma natural.
-        \item \textbf{Búsqueda única por punto medio:} En los choques pelo-pelo, cada segmento realiza una sola consulta desde su centro en lugar de dos desde sus extremos, usando listas fijas sin reservas dinámicas.
-    \end{itemize}
-\end{frame}
-
-\begin{frame}{Fase 4 (Multithreading): Ejecución en Todos los Núcleos}
-    Repartimos la carga de trabajo entre todos los núcleos de la CPU mediante \textbf{OpenMP} (\texttt{\#pragma omp parallel for}):
-    \vspace{0.25cm}
-    \begin{itemize}
-        \item \textbf{Mechones independientes (Pasos 1--10):} Cada núcleo procesa sus propios bloques de $16$ mechones sin interferir con los demás (\texttt{schedule(static)}).
-        \item \textbf{Cálculo paralelo de rejilla, volumen y viscosidad (Pasos 11--13):} Construcción paralela del \textit{Counting Sort} y reparto dinámico (\texttt{schedule(guided)}) para equilibrar zonas con distinta densidad de pelos.
-        \item \textbf{Choques seguros sin conflictos (Pasos 14--19):}
-        \begin{itemize}
-            \item En los choques pelo-pelo se acumulan los empujes de forma atómica antes de mover los puntos.
-            \item En los choques con sólidos se reparten mechones completos por hilo para evitar que dos hilos modifiquen a la vez un mismo segmento.
-        \end{itemize}
-    \end{itemize}
 \end{frame}
 
 \begin{frame}[plain]
@@ -408,46 +319,157 @@
     }
 \end{frame}
 
-\begin{frame}{Fase 4: Gráfica Roofline Final en Intel Advisor}
-    \begin{columns}[T]
-        \begin{column}{0.58\textwidth}
-            \begin{block}{Captura de Intel Advisor (Versión Final)}
-                \vspace{3.8cm}
-                \centering
-                \textit{[Insertar aquí captura del diagrama Roofline / Survey final]}
-                \vspace{3.8cm}
-            \end{block}
-        \end{column}
-        \begin{column}{0.38\textwidth}
-            \begin{block}{Resultado Final}
-                \begin{itemize}
-                    \item Todos los núcleos activos en paralelo combinando \textit{SoA} + \textit{AVX2} + \textit{OpenMP}.
-                    \item Aumento claro en rendimiento y aprovechamiento de la CPU.
-                \end{itemize}
-            \end{block}
-        \end{column}
-    \end{columns}
+\begin{frame}[fragile, allowframebreaks]{Código fuente: pelo.cpp}
+    \lstinputlisting[
+        language=C++,
+        basicstyle=\ttfamily\scriptsize,
+        keywordstyle=\color{blue}\bfseries,
+        commentstyle=\color{gray},
+        breaklines=true,
+        numbers=left,
+        numberstyle=\tiny\color{gray}
+    ]{EstructuraInicial.cpp}
+\end{frame}
+
+
+\section{Evolución por Ramas de Optimización (Corregida)}
+
+\begin{frame}[fragile, allowframebreaks]{Código fuente: pelo.cpp}
+    \lstinputlisting[
+        language=C++,
+        basicstyle=\ttfamily\scriptsize,
+        keywordstyle=\color{blue}\bfseries,
+        commentstyle=\color{gray},
+        breaklines=true,
+        numbers=left,
+        numberstyle=\tiny\color{gray}
+    ]{EstructuraFinal.cpp}
+\end{frame}
+
+\begin{frame}[plain]
+    \vfill
+    \centering
+    \begin{beamercolorbox}[sep=12pt,center,shadow=true,rounded=true]{title}
+        \usebeamerfont{title}Fase 2 (SoA)\par
+        \vspace{0.2cm}
+        \usebeamerfont{subtitle}\large Reorganización de los Datos en Memoria
+    \end{beamercolorbox}
+    \vfill
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{FSoA.png}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{FiSoA.png}%
+    }
+\end{frame}
+
+\begin{frame}{Fase 3 (SIMD): Cálculo Vectorial en Procesador (AVX2)}
+    \begin{itemize}
+        \item Con los datos continuos (\textit{SoA}), activamos el cálculo vectorial mediante directivas \texttt{\#pragma omp simd}.
+        \item El procesador opera simultáneamente sobre \textbf{8 valores decimales} en registros de $256$ bits (\textbf{AVX2 + FMA}), reduciendo el tiempo de simulación en Tracy de $\sim 90$ ms a $\sim 85$ ms y subiendo de $13$ a $15$ FPS.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{FSIMD.png}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{FiSIMD.png}%
+    }
+\end{frame}
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{SIMD_1.jpeg}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{SIMD_2.jpeg}%
+    }
+\end{frame}
+
+\begin{frame}{Fase 4 (Multithreading): Ejecución en Todos los Núcleos}
+    \begin{itemize}
+        \item Reparto de la carga de trabajo entre todos los núcleos de la CPU con \textbf{OpenMP} (\texttt{\#pragma omp parallel for}).
+        \item En las nuevas capturas, el tiempo de simulación en Tracy baja hasta $\sim 53$ ms y el consumo de la CPU sube a $47.62$ W al aprovechar todos los núcleos activos.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{FMulti.png}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{FiMulti.png}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Multi_1.jpeg}%
+    }
+\end{frame}
+
+\begin{frame}[plain]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=\paperwidth, height=\paperheight, keepaspectratio]{Multi_2.jpeg}%
+    }
+\end{frame}
+
+\begin{frame}{Fase 4: Comparación de Rendimiento (FPS) vs. Consumo (Vatios)}
+    Análisis de la eficiencia energética en \texttt{Multithreading} (datos corregidos) con \textbf{Tracy Profiler}, \textbf{OpenGL} y \textbf{HWiNFO}:
+    \vspace{0.25cm}
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{l c c c}
+            \toprule
+            \textbf{Métrica} & \textbf{Valor Medido} & \textbf{Eficiencia (FPS / W)} & \textbf{Fuente} \\
+            \midrule
+            Tiempo simulación (Tracy) & \texttt{53.0 ms} & -- & Tracy Profiler \\
+            Tasa de fotogramas (Ventana) & \texttt{922 FPS (1.084 ms)} & -- & OpenGL / App \\
+            Consumo CPU (Actual) & \texttt{47.62 W} & \texttt{19.36 FPS/W} & HWiNFO \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+    \vspace{0.2cm}
+    \begin{block}{Interpretación}
+        \begin{itemize}
+            \item Al activar todos los núcleos en paralelo el consumo actual sube frente a \texttt{optimizaciones-basicas} ($20.26$ W $\rightarrow 47.62$ W), pero el trabajo efectivo por vatio se dispara gracias al paralelismo real.
+        \end{itemize}
+    \end{block}
 \end{frame}
 
 \section{Resultados, Demostración y Conclusiones}
 
-\begin{frame}{Evolución del Rendimiento por Rama del Proyecto}
-    Comparativa de tiempos aproximados por fotograma según las capturas de Tracy Profiler:
+\begin{frame}{Evolución del Rendimiento por Rama (Datos Corregidos)}
+    Comparativa final de rendimiento y consumo tras corregir el código:
     \vspace{0.2cm}
     \begin{table}
         \centering
         \small
-        \begin{tabular}{>{\raggedright\arraybackslash}m{4.5cm} c c c c}
+        \begin{tabular}{>{\raggedright\arraybackslash}m{4.2cm} c c c c}
             \toprule
-            \textbf{Rama / Versión} & \textbf{Paso 10} & \textbf{Pasos 14--19} & \textbf{Tiempo Total} & \textbf{FPS} \\
+            \textbf{Rama / Versión} & \textbf{Simulación (Tracy)} & \textbf{FPS (App)} & \textbf{Potencia CPU} & \textbf{FPS / W} \\
             \midrule
-            1. \texttt{optimizaciones-basicas} & \texttt{10.0 ms} & \texttt{46.0 ms} & \texttt{130.0 ms} & \texttt{7.7} \\
-            2. \texttt{SoA} (captura \texttt{Tracy\_AoS}) & \texttt{15.0 ms} & \texttt{90.0 ms} & \texttt{225.0 ms} & \texttt{4.4} \\
-            3. \texttt{SIMD} (cálculo vectorial) & \texttt{30.0 ms} & \texttt{170.0 ms} & \texttt{420.0 ms} & \texttt{2.4} \\
-            4. \texttt{Multithreading} (1) & \texttt{2.0 ms} & \texttt{10.0 ms} & \texttt{30.0 ms} & \texttt{33.3} \\
-            5. \texttt{Multithreading} (3) & \texttt{6.0 ms} & \texttt{35.0 ms} & \texttt{95.0 ms} & \texttt{10.5} \\
-            \midrule
-            \textbf{Mejora (Base vs. Multi 1)} & \textbf{\texttt{5.0x}} & \textbf{\texttt{4.6x}} & \textbf{\texttt{4.3x}} & \textbf{\texttt{+332 \%}} \\
+            1. \texttt{optimizaciones-basicas} & \texttt{130.0 ms} & \texttt{7.7} & \texttt{20.26 W} & \texttt{0.38} \\
+            2. \texttt{SoA} (corregida) & \texttt{90.0 ms} & \texttt{13} & \texttt{23.37 W} & \texttt{0.56} \\
+            3. \texttt{SIMD} (corregida) & \texttt{85.0 ms} & \texttt{15} & \texttt{22.29 W} & \texttt{0.67} \\
+            4. \texttt{Multithreading} (corregida) & \texttt{53.0 ms} & \texttt{922} & \texttt{47.62 W} & \texttt{19.36} \\
             \bottomrule
         \end{tabular}
     \end{table}
@@ -465,10 +487,10 @@
             \end{block}
         \end{column}
         \begin{column}{0.48\textwidth}
-            \begin{block}{2. Verificación con Trazas, HWiNFO y Advisor}
+            \begin{block}{2. Verificación con Trazas y HWiNFO}
                 \begin{itemize}
                     \item Comparación directa de tiempos por etapa en Tracy entre ramas.
-                    \item Monitorización de carga y volúmenes en HWiNFO y eficiencia vectorial en Intel Advisor.
+                    \item Monitorización de carga, consumo (vatios) y eficiencia en HWiNFO.
                 \end{itemize}
             \end{block}
         \end{column}
@@ -478,8 +500,8 @@
 \begin{frame}{Conclusiones}
     \begin{itemize}
         \item \textbf{Fidelidad física en tiempo real:} La implementación del modelo de Jiang et al. (2020) logra simular mechones flexibles, volumen natural y choques complejos sin que el pelo se estire ni se atraviese.
-        \item \textbf{Importancia de medir antes de optimizar:} Las trazas de ejecución, HWiNFO e Intel Advisor demostraron que el problema principal era cómo se organizaban los datos en memoria, no la dificultad matemática.
-        \item \textbf{Escalabilidad:} Reorganizar la memoria (\textit{SoA}), vectorizar operaciones (\textit{AVX2}), aprovechar la simetría y repartir el trabajo entre núcleos (\textit{OpenMP}) ha permitido multiplicar los FPS y lograr una simulación fluida e interactiva.
+        \item \textbf{Importancia de medir y depurar:} Las trazas de ejecución en Tracy y los datos de HWiNFO permitieron detectar el fallo en las primeras versiones y confirmar la mejora real tras corregirlo.
+        \item \textbf{Escalabilidad y eficiencia:} Reorganizar la memoria (\textit{SoA}), vectorizar operaciones (\textit{AVX2}) y repartir el trabajo entre núcleos (\textit{OpenMP}) ha multiplicado tanto el rendimiento como los FPS por vatio.
     \end{itemize}
 \end{frame}
 
@@ -498,8 +520,8 @@
     \begin{block}{Herramientas y Repositorio en GitHub}
         \footnotesize
         \begin{itemize}
-            \item \textbf{Perfilado y monitorización:} Intel Advisor (Roofline y Survey), Tracy Profiler y HWiNFO.
-            \item \textbf{Código fuente (5 ramas de evolución):} \url{https://github.com/ElPajaroLoco/StrandBasedHairSim}
+            \item \textbf{Perfilado y monitorización:} Tracy Profiler y HWiNFO.
+            \item \textbf{Código fuente (5 ramas de evolución):} \url{https://github.com/ElPajaroLoco/Simulacion-por-Hebras}
         \end{itemize}
     \end{block}
 \end{frame}

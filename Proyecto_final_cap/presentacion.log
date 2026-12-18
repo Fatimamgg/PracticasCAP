@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.4.17)  17 DEC 2026 20:02
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.4.17)  18 DEC 2026 16:34
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -816,79 +816,87 @@ LaTeX Info: Redefining \. on input line 1.
 LaTeX Info: Redefining \% on input line 1.
 ) [3
 
-] [4
+]
+<juego1.png, id=166, 1284.29813pt x 719.68875pt>
+File: juego1.png Graphic file (type png)
+<use juego1.png>
+Package pdftex.def Info: juego1.png  used on input line 58.
+(pdftex.def)             Requested size: 455.23334pt x 255.10144pt.
+ [4
 
-] (presentacion.toc
+ <./juego1.png>]
+<juego2.png, id=194, 1280.28313pt x 715.67375pt>
+File: juego2.png Graphic file (type png)
+<use juego2.png>
+Package pdftex.def Info: juego2.png  used on input line 64.
+(pdftex.def)             Requested size: 455.23628pt x 254.47546pt.
+ [5
+
+ <./juego2.png>] (presentacion.toc
 LaTeX Info: Redefining \. on input line 1.
 LaTeX Info: Redefining \% on input line 1.
-) [5
+) [6
 
-] [6
+] [7
 
 ]
-LaTeX Font Info:    Trying to load font information for U+msa on input line 113.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 106.
  (C:\Users\Lenovo\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 113.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 106.
  (C:\Users\Lenovo\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-LaTeX Font Info:    Trying to load font information for OT1+mathkerncmss on input line 113.
+LaTeX Font Info:    Trying to load font information for OT1+mathkerncmss on input line 106.
  (C:\Users\Lenovo\AppData\Local\Programs\MiKTeX\tex/latex/sansmathaccent\ot1mathkerncmss.fd
 File: ot1mathkerncmss.fd 2020/01/31 Fontinst v1.933 font definitions for OT1/mathkerncmss.
-) [7
+) [8
 
-] [8
+] [9
 
 ]
 
 LaTeX Font Warning: Font shape `T1/cmss/b/n' undefined
-(Font)              using `T1/cmss/m/n' instead on input line 148.
+(Font)              using `T1/cmss/m/n' instead on input line 141.
 
-[9
-
-] [10
+[10
 
 ] [11
+
+] [12
 
 ] (presentacion.toc
 LaTeX Info: Redefining \. on input line 1.
 LaTeX Info: Redefining \% on input line 1.
-) [12
+) [13
 
-] [13
+] [14
 
 ]
-Overfull \hbox (8.31242pt too wide) in paragraph at lines 219--219
+Overfull \hbox (8.31242pt too wide) in paragraph at lines 212--212
  [] 
  []
 
-[14
+[15
 
 ]
-<Tracy_Opt_basicas.png, id=597, 1103.62312pt x 640.3925pt>
+<Tracy_Opt_basicas.png, id=614, 1103.62312pt x 640.3925pt>
 File: Tracy_Opt_basicas.png Graphic file (type png)
 <use Tracy_Opt_basicas.png>
-Package pdftex.def Info: Tracy_Opt_basicas.png  used on input line 225.
+Package pdftex.def Info: Tracy_Opt_basicas.png  used on input line 218.
 (pdftex.def)             Requested size: 441.30672pt x 256.07428pt.
- [15
-
- <./Tracy_Opt_basicas.png>]
-<Optimizaciones_basicas.png, id=626, 1284.8pt x 803.0pt>
-File: Optimizaciones_basicas.png Graphic file (type png)
-<use Optimizaciones_basicas.png>
-Package pdftex.def Info: Optimizaciones_basicas.png  used on input line 231.
-(pdftex.def)             Requested size: 409.73288pt x 256.08305pt.
  [16
 
- <./Optimizaciones_basicas.png>] [17
+ <./Tracy_Opt_basicas.png>]
+<Optimizaciones_basicas.png, id=642, 1284.8pt x 803.0pt>
+File: Optimizaciones_basicas.png Graphic file (type png)
+<use Optimizaciones_basicas.png>
+Package pdftex.def Info: Optimizaciones_basicas.png  used on input line 224.
+(pdftex.def)             Requested size: 409.73288pt x 256.08305pt.
+ [17
 
-]
-Overfull \vbox (69.81929pt too high) detected at line 276
- []
-
-[18
+ <./Optimizaciones_basicas.png>] [18
 
 ] (presentacion.toc
 LaTeX Info: Redefining \. on input line 1.
@@ -898,122 +906,223 @@ LaTeX Info: Redefining \% on input line 1.
 ] [20
 
 ]
-LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <10.95> not available
-(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 315.
- [21
-
-]
-<Tracy_AoS.png, id=867, 1102.61937pt x 644.4075pt>
+<Tracy_AoS.png, id=770, 1102.61937pt x 644.4075pt>
 File: Tracy_AoS.png Graphic file (type png)
 <use Tracy_AoS.png>
-Package pdftex.def Info: Tracy_AoS.png  used on input line 321.
+Package pdftex.def Info: Tracy_AoS.png  used on input line 266.
 (pdftex.def)             Requested size: 438.17975pt x 256.08685pt.
- [22
+ [21
 
  <./Tracy_AoS.png>]
-<SoA.png, id=895, 1284.8pt x 803.0pt>
+<SoA.png, id=798, 1284.8pt x 803.0pt>
 File: SoA.png Graphic file (type png)
 <use SoA.png>
-Package pdftex.def Info: SoA.png  used on input line 327.
+Package pdftex.def Info: SoA.png  used on input line 272.
 (pdftex.def)             Requested size: 409.73288pt x 256.08305pt.
- [23
+ [22
 
- <./SoA.png>] [24
-
-]
-<Tracy_SIMD.png, id=950, 1099.60812pt x 638.88687pt>
+ <./SoA.png>]
+<Tracy_SIMD.png, id=826, 1099.60812pt x 638.88687pt>
 File: Tracy_SIMD.png Graphic file (type png)
 <use Tracy_SIMD.png>
-Package pdftex.def Info: Tracy_SIMD.png  used on input line 343.
+Package pdftex.def Info: Tracy_SIMD.png  used on input line 278.
 (pdftex.def)             Requested size: 440.74152pt x 256.07664pt.
- [25
+ [23
 
  <./Tracy_SIMD.png>]
-<SIMD.png, id=979, 1284.8pt x 803.0pt>
+<SIMD.png, id=854, 1284.8pt x 803.0pt>
 File: SIMD.png Graphic file (type png)
 <use SIMD.png>
-Package pdftex.def Info: SIMD.png  used on input line 349.
+Package pdftex.def Info: SIMD.png  used on input line 284.
 (pdftex.def)             Requested size: 409.73288pt x 256.08305pt.
- [26
+ [24
 
- <./SIMD.png>] [27
-
-] [28
-
-]
-<Tracy_Multithreads_1.png, id=1061, 1101.11375pt x 625.33624pt>
+ <./SIMD.png>]
+<Tracy_Multithreads_1.png, id=882, 1101.11375pt x 625.33624pt>
 File: Tracy_Multithreads_1.png Graphic file (type png)
 <use Tracy_Multithreads_1.png>
-Package pdftex.def Info: Tracy_Multithreads_1.png  used on input line 379.
+Package pdftex.def Info: Tracy_Multithreads_1.png  used on input line 290.
 (pdftex.def)             Requested size: 450.90512pt x 256.07463pt.
- [29
+ [25
 
  <./Tracy_Multithreads_1.png>]
-<Tracy_Multithreads_3.png, id=1089, 1102.1175pt x 644.90938pt>
+<Tracy_Multithreads_3.png, id=911, 1102.1175pt x 644.90938pt>
 File: Tracy_Multithreads_3.png Graphic file (type png)
 <use Tracy_Multithreads_3.png>
-Package pdftex.def Info: Tracy_Multithreads_3.png  used on input line 385.
+Package pdftex.def Info: Tracy_Multithreads_3.png  used on input line 296.
 (pdftex.def)             Requested size: 437.61034pt x 256.0698pt.
- [30
+ [26
 
  <./Tracy_Multithreads_3.png>]
-<Multi200.png, id=1117, 1284.8pt x 803.0pt>
+<Multi200.png, id=939, 1284.8pt x 803.0pt>
 File: Multi200.png Graphic file (type png)
 <use Multi200.png>
-Package pdftex.def Info: Multi200.png  used on input line 391.
+Package pdftex.def Info: Multi200.png  used on input line 302.
 (pdftex.def)             Requested size: 409.73288pt x 256.08305pt.
- [31
+ [27
 
  <./Multi200.png>]
-<Multi200_3.png, id=1146, 1284.8pt x 803.0pt>
+<Multi200_3.png, id=967, 1284.8pt x 803.0pt>
 File: Multi200_3.png Graphic file (type png)
 <use Multi200_3.png>
-Package pdftex.def Info: Multi200_3.png  used on input line 397.
+Package pdftex.def Info: Multi200_3.png  used on input line 308.
 (pdftex.def)             Requested size: 409.73288pt x 256.08305pt.
- [32
+ [28
 
  <./Multi200_3.png>]
-<Multi400.png, id=1174, 1284.8pt x 803.0pt>
+<Multi400.png, id=995, 1284.8pt x 803.0pt>
 File: Multi400.png Graphic file (type png)
 <use Multi400.png>
-Package pdftex.def Info: Multi400.png  used on input line 403.
+Package pdftex.def Info: Multi400.png  used on input line 314.
 (pdftex.def)             Requested size: 409.73288pt x 256.08305pt.
- [33
+ [29
 
  <./Multi400.png>]
-<Multi400_3.png, id=1202, 1284.8pt x 803.0pt>
+<Multi400_3.png, id=1023, 1284.8pt x 803.0pt>
 File: Multi400_3.png Graphic file (type png)
 <use Multi400_3.png>
-Package pdftex.def Info: Multi400_3.png  used on input line 409.
+Package pdftex.def Info: Multi400_3.png  used on input line 320.
 (pdftex.def)             Requested size: 409.73288pt x 256.08305pt.
- [34
+ [30
 
  <./Multi400_3.png>]
-Overfull \vbox (69.81929pt too high) detected at line 430
- []
+\openout4 = `presentacion.vrb'.
 
-[35
+ (presentacion.vrb (C:\Users\Lenovo\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty
+File: lstlang1.sty 2025/11/14 1.11b listings language file
+) (C:\Users\Lenovo\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty
+File: lstlang1.sty 2025/11/14 1.11b listings language file
+) (C:\Users\Lenovo\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstmisc.sty
+File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
+) (EstructuraInicial.cpp
+LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <8> not available
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 1.
+)) [31
+
+] [32
+
 
 ] (presentacion.toc
 LaTeX Info: Redefining \. on input line 1.
 LaTeX Info: Redefining \% on input line 1.
-) [36
+) [33
 
 ]
-LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <10> not available
-(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 454.
- [37
+\openout4 = `presentacion.vrb'.
 
-] [38
+ (presentacion.vrb (EstructuraFinal.cpp)) [34
 
-] [39
+] [35
+
+
+] [36
+
+
+] [37
+
+]
+<FSoA.png, id=1259, 1103.62312pt x 641.89813pt>
+File: FSoA.png Graphic file (type png)
+<use FSoA.png>
+Package pdftex.def Info: FSoA.png  used on input line 364.
+(pdftex.def)             Requested size: 440.27948pt x 256.07887pt.
+ [38
+
+ <./FSoA.png>]
+<FiSoA.png, id=1287, 1284.8pt x 803.0pt>
+File: FiSoA.png Graphic file (type png)
+<use FiSoA.png>
+Package pdftex.def Info: FiSoA.png  used on input line 370.
+(pdftex.def)             Requested size: 409.73288pt x 256.08305pt.
+ [39
+
+ <./FiSoA.png>] [40
+
+]
+<FSIMD.png, id=1342, 1103.62312pt x 641.89813pt>
+File: FSIMD.png Graphic file (type png)
+<use FSIMD.png>
+Package pdftex.def Info: FSIMD.png  used on input line 383.
+(pdftex.def)             Requested size: 440.27948pt x 256.07887pt.
+ [41
+
+ <./FSIMD.png>]
+<FiSIMD.png, id=1370, 1284.8pt x 803.0pt>
+File: FiSIMD.png Graphic file (type png)
+<use FiSIMD.png>
+Package pdftex.def Info: FiSIMD.png  used on input line 389.
+(pdftex.def)             Requested size: 409.73288pt x 256.08305pt.
+ [42
+
+ <./FiSIMD.png>]
+<SIMD_1.jpeg, id=1398, 1606.0pt x 1003.75pt>
+File: SIMD_1.jpeg Graphic file (type jpg)
+<use SIMD_1.jpeg>
+Package pdftex.def Info: SIMD_1.jpeg  used on input line 394.
+(pdftex.def)             Requested size: 409.70837pt x 256.06773pt.
+ [43
+
+ <./SIMD_1.jpeg>]
+<SIMD_2.jpeg, id=1426, 1606.0pt x 1003.75pt>
+File: SIMD_2.jpeg Graphic file (type jpg)
+<use SIMD_2.jpeg>
+Package pdftex.def Info: SIMD_2.jpeg  used on input line 400.
+(pdftex.def)             Requested size: 409.70837pt x 256.06773pt.
+ [44
+
+ <./SIMD_2.jpeg>] [45
+
+]
+<FMulti.png, id=1480, 1103.62312pt x 639.89063pt>
+File: FMulti.png Graphic file (type png)
+<use FMulti.png>
+Package pdftex.def Info: FMulti.png  used on input line 413.
+(pdftex.def)             Requested size: 441.66035pt x 256.07864pt.
+ [46
+
+ <./FMulti.png>]
+<FiMulti.png, id=1508, 1284.8pt x 803.0pt>
+File: FiMulti.png Graphic file (type png)
+<use FiMulti.png>
+Package pdftex.def Info: FiMulti.png  used on input line 419.
+(pdftex.def)             Requested size: 409.73288pt x 256.08305pt.
+ [47
+
+ <./FiMulti.png>]
+<Multi_1.jpeg, id=1536, 1606.0pt x 1003.75pt>
+File: Multi_1.jpeg Graphic file (type jpg)
+<use Multi_1.jpeg>
+Package pdftex.def Info: Multi_1.jpeg  used on input line 425.
+(pdftex.def)             Requested size: 409.70837pt x 256.06773pt.
+ [48
+
+ <./Multi_1.jpeg>]
+<Multi_2.jpeg, id=1563, 1606.0pt x 1003.75pt>
+File: Multi_2.jpeg Graphic file (type jpg)
+<use Multi_2.jpeg>
+Package pdftex.def Info: Multi_2.jpeg  used on input line 431.
+(pdftex.def)             Requested size: 409.70837pt x 256.06773pt.
+ [49
+
+ <./Multi_2.jpeg>] [50
 
 ] (presentacion.toc
 LaTeX Info: Redefining \. on input line 1.
 LaTeX Info: Redefining \% on input line 1.
-) [40
+) [51
 
-] [41
+] [52
+
+] [53
+
+] [54
+
+] (presentacion.toc
+LaTeX Info: Redefining \. on input line 1.
+LaTeX Info: Redefining \% on input line 1.
+) [55
+
+] [56
 
 ]
 \tf@nav=\write6
@@ -1038,20 +1147,20 @@ L3 programming layer <2026-03-20>
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
 Package rerunfilecheck Info: File `presentacion.out' has not changed.
-(rerunfilecheck)             Checksum: 9C0EDCE73DFF1407944F7A03AC4B2391;1456.
+(rerunfilecheck)             Checksum: 9BBB418F6EB11470EC69C37F53804EC3;1860.
  ) 
 Here is how much of TeX's memory you used:
- 25865 strings out of 467691
- 500616 string characters out of 5414503
- 878896 words of memory out of 5000000
- 54287 multiletter control sequences out of 15000+600000
+ 26543 strings out of 467691
+ 507884 string characters out of 5414503
+ 1234548 words of memory out of 5000000
+ 54913 multiletter control sequences out of 15000+600000
  654165 words of font info for 104 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 128i,15n,123p,459b,1065s stack positions out of 10000i,1000n,20000p,200000b,200000s
- <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt0900.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsi0900.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss0900.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx0900.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1000.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1095.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecso1095.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1000.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1200.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1095.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsi1200.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsi1095.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1200.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss0600.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss0800.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1095.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1440.pk><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmss10.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmssi10.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmssi8.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb>
-Output written on presentacion.pdf (41 pages, 3095673 bytes).
+ 128i,15n,123p,459b,1480s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt0900.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsi0900.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss0900.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx0900.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt0800.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1000.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1095.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecso1095.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1000.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1200.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsi1095.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1095.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsi1200.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss0600.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss0800.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1095.pk> <C:\Users\Lenovo\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1440.pk><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmss10.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmssi10.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmssi8.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb>
+Output written on presentacion.pdf (56 pages, 19177112 bytes).
 PDF statistics:
- 2367 PDF objects out of 2487 (max. 8388607)
- 89 named destinations out of 1000 (max. 500000)
- 967 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 2717 PDF objects out of 2984 (max. 8388607)
+ 120 named destinations out of 1000 (max. 500000)
+ 795 words of extra memory for PDF output out of 10000 (max. 10000000)
 

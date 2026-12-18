@@ -1,7 +1,8 @@
 \babel@toc {spanish}{}\relax 
 \beamer@sectionintoc {1}{Aplicaciones y Contexto de Uso}{3}{0}{1}
-\beamer@sectionintoc {2}{Base Científica y Modelo Físico del Cabello}{5}{0}{2}
-\beamer@sectionintoc {3}{Fase 1: Base y Optimizaciones Básicas (AoS)}{12}{0}{3}
-\beamer@sectionintoc {4}{Evolución por Ramas de Optimización}{19}{0}{4}
-\beamer@sectionintoc {5}{Resultados, Demostración y Conclusiones}{36}{0}{5}
-\beamer@sectionintoc {6}{Bibliografía y Código Fuente}{40}{0}{6}
+\beamer@sectionintoc {2}{Base Científica y Modelo Físico del Cabello}{6}{0}{2}
+\beamer@sectionintoc {3}{Fase 1: Base y Optimizaciones Básicas (AoS)}{13}{0}{3}
+\beamer@sectionintoc {4}{Depuración: Qué Estaba Mal en las Primeras Mediciones}{19}{0}{4}
+\beamer@sectionintoc {5}{Evolución por Ramas de Optimización (Corregida)}{33}{0}{5}
+\beamer@sectionintoc {6}{Resultados, Demostración y Conclusiones}{51}{0}{6}
+\beamer@sectionintoc {7}{Bibliografía y Código Fuente}{55}{0}{7}
